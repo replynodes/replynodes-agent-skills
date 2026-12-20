@@ -17,7 +17,7 @@ metadata:
 Read public Google Play records for Android research: app search, a single app's
 detail record, reviews, developer catalogs, declared permissions, data-safety
 disclosures, per-storefront availability, category listings, and similar apps.
-ReplyNodes is **read-only** for public listing data. The reviewed
+This skill is **read-only** for public listing data. The reviewed
 `/v1/googleplay/*` GET routes are admitted through the shared anonymous quota
 with **no key required** (Tier B: 10 requests per UTC day per capability). A
 presented credential stays on the authenticated API-key/credits path. ReplyNodes

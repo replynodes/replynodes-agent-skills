@@ -15,7 +15,7 @@ metadata:
 # ReplyNodes brand search
 
 Use this skill when the user asks "find this company," "search for this brand," or
-wants to resolve a company name or domain before deeper research. ReplyNodes only
+wants to resolve a company name or domain before deeper research. This skill only
 reads public brand data; it is **read-only** and does not claim ownership, contact
 companies, or change records. This is an internal keyed route (fetcher
 #715/#727 keeps `/v1` provider routes keyed-only).
