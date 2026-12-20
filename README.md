@@ -22,14 +22,14 @@ Machine-readable index for agents: [`llms.txt`](llms.txt).
 
 For routes beyond these skills (search, site map/crawl, Reddit, Hacker News, richer brand routes), re-fetch the live capabilities document at <https://api.replynodes.com/v1/capabilities> and call only routes it marks callable. Agent sign-up: <https://replynodes.com/auth.md> then <https://replynodes.com/quickstart.md>.
 
-Try it with no account or API key (read-only, rate limited per day; see limits below):
+Try it with no account or API key (rate limited per day; see limits below):
 
 ```bash
 curl -s https://md.replynodes.com/https://replynodes.com/ | head
 curl -s https://brand.replynodes.com/replynodes.com.json
 ```
 
-All skills are read-only over public data. They cannot log in, publish, post,
+All skills work with public data. They cannot log in, publish, post,
 purchase, or change anything on a platform. Over the anonymous limit the API
 returns HTTP `429` (`anonymous_limit_reached`) with a `Retry-After` header.
 

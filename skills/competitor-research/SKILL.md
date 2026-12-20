@@ -23,7 +23,7 @@ metadata:
 Use this skill for "research competitors," "compare this company," "identify
 alternatives," or "research this market." General company context without a
 comparison routes to `company-research`; identity-only requests route to
-`brand-kit`. ReplyNodes is a read-only public-data layer: it gathers evidence but
+`brand-kit`. ReplyNodes is a public-data layer: it gathers evidence but
 does not contact companies, publish content, or modify provider data.
 
 ## Fastest working production path (no key first)

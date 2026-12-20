@@ -1,6 +1,6 @@
 # ReplyNodes Agent Skills
 
-> Read-only, keyless-first skills that give AI agents bounded, evidence-backed context from public URLs, domains, and app stores. Every result keeps its source URL; missing facts stay unknown. No private accounts, logins, or write actions.
+> Keyless-first skills that give AI agents bounded, evidence-backed context from public URLs, domains, and app stores. Every result keeps its source URL; missing facts stay unknown. No private accounts, logins, or write actions.
 
 Install all skills: `npx skills add replynodes/replynodes-agent-skills`
 Install one skill: `npx skills add https://github.com/replynodes/replynodes-agent-skills/tree/main/skills/<skill-name>`
