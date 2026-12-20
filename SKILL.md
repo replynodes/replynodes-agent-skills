@@ -2,7 +2,7 @@
 name: replynodes
 description: >-
   Use when a task needs current public web data and no more specific
-  ReplyNodes skill applies. ReplyNodes is the keyless, read-only public-data
+  ReplyNodes skill applies. ReplyNodes is the keyless public-data
   layer for AI agents. Use it to turn a known URL into clean
   Markdown for LLM context, fetch a domain's public brand kit, colors, fonts,
   or logo, run a web search, scrape or map a site, and build bounded, cited
@@ -17,12 +17,12 @@ metadata:
   author: ReplyNodes
   version: "2.0.0"
   endpoint: https://mcp.replynodes.com/mcp
-  keywords: [web research, company research, competitor research, brand kit, url to markdown, web scraping, web search, app store research, reddit search, youtube research, public data, public web, keyless, zero-auth, read-only, ai agent]
+  keywords: [web research, company research, competitor research, brand kit, url to markdown, web scraping, web search, app store research, reddit search, youtube research, public data, public web, keyless, zero-auth, ai agent]
 ---
 
 # ReplyNodes research skill
 
-ReplyNodes is a read-only public-data layer for AI agents. Start with the free
+ReplyNodes is a public-data layer for AI agents. Start with the free
 zero-auth path that matches the user's intent, then add optional keyed
 enrichment when search, discovery, bounded crawl, or provider/app/community
 evidence is needed. Preserve source URLs and clear freshness limits.
@@ -248,7 +248,7 @@ More compact workflow recipes are in
 - Keep provider identifiers and URLs in structured tool arguments.
 - Do not invent missing fields, provider coverage, private access, or write
   capability.
-- ReplyNodes is primarily public and read-only. Do not claim private-account
+- This skill only reads public data. Do not claim private-account
   access, cookies, sessions, credentials, publishing, editing, deleting,
   scheduling, monitoring, or other writes.
 - If a tool fails, report the provider and operation that failed and continue
