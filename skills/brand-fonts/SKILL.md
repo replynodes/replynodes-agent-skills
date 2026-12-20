@@ -16,7 +16,7 @@ metadata:
 
 Use this skill when the user asks "what fonts does this brand use," "identify the
 brand typography," or wants public font signals from a company or domain.
-ReplyNodes reads public brand information only; it is **read-only** and does not
+This skill reads public brand information only; it is **read-only** and does not
 download private assets, alter websites, or grant font licenses. This is an
 internal keyed route (fetcher #715/#727 keeps `/v1` provider routes keyed-only).
 

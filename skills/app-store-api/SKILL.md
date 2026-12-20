@@ -25,7 +25,7 @@ metadata:
 
 Read public Apple App Store records for iOS research: app search, app detail by
 id, ratings, paginated reviews, developer catalogs, privacy details, iTunes
-collections, search-term suggestions, and similar apps. ReplyNodes is
+collections, search-term suggestions, and similar apps. This skill is
 **read-only** for public store data. The reviewed `/v1/appstore/*` GET routes are
 admitted through the shared anonymous quota with **no key required** (Tier B:
 10 requests per UTC day per capability). A presented credential stays on the

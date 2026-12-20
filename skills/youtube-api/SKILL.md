@@ -16,7 +16,7 @@ metadata:
 
 Read public YouTube data for research: search videos, fetch a single video,
 channel, or playlist, inspect related videos, read public comments, and get
-video transcripts. ReplyNodes is **read-only** for public YouTube data. The
+video transcripts. This skill is **read-only** for public YouTube data. The
 reviewed `/v1/youtube/*` GET routes are admitted through the shared anonymous
 quota with **no key required** (Tier B: 10 requests per UTC day per capability).
 A presented credential stays on the authenticated API-key/credits path.

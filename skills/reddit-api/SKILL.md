@@ -16,7 +16,7 @@ metadata:
 
 Read public Reddit data for research: search posts across Reddit, list a
 subreddit's posts, fetch a post by id or permalink, and inspect a public user's
-posts or activity. ReplyNodes is **read-only** for public Reddit data. The
+posts or activity. This skill is **read-only** for public Reddit data. The
 reviewed `/v1/reddit/*` GET routes are admitted through the shared anonymous
 quota with **no key required** (Tier B: 10 requests per UTC day per capability).
 A presented credential stays on the authenticated API-key/credits path.

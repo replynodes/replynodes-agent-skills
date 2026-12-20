@@ -15,7 +15,7 @@ metadata:
 # ReplyNodes brand styleguide research
 
 Use this skill when the user asks "find the styleguide," "how should this brand
-look," or wants public visual identity guidance. ReplyNodes only retrieves public
+look," or wants public visual identity guidance. This skill only retrieves public
 styleguide signals and is **read-only**; it does not apply or publish branding.
 This is an internal keyed route (fetcher #715/#727 keeps `/v1` provider routes
 keyed-only).
