@@ -15,7 +15,7 @@ metadata:
 # ReplyNodes web search
 
 Use this skill when the user asks to search the web, find current public
-information, research a company or market, or locate primary sources. ReplyNodes
+information, research a company or market, or locate primary sources. This skill
 is **read-only**: it retrieves public context and does not modify websites,
 accounts, or provider data. The reviewed `GET /v1/web/search` route is admitted
 through the shared anonymous quota with **no key required** (Tier B: 10 requests
