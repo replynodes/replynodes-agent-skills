@@ -112,7 +112,10 @@ not claim coverage or fields absent from the live
 Anonymous errors are `400 invalid_request` (consumes no quota),
 `429 anonymous_limit_reached` (with `Retry-After` and the auth continuation),
 `502 upstream_unavailable`, and `503 degraded`. Authenticated routes add
-`401 invalid_or_expired_token`, `403 forbidden_scope`, and `429 rate_limited`.
+`401 invalid_or_expired_token`, `403 forbidden_scope`,
+`403 verification_required` and `429 restricted_limit_reached` (until the human's
+email is verified), `402` with top-level `code: topup_required` (out of credits;
+tell the human and do not retry), and `429 rate_limited`.
 Follow returned status codes rather than inventing retry or quota rules.
 
 ## References

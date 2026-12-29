@@ -25,7 +25,7 @@ metadata:
 > works without one. If a call returns `401`, follow `error.next_action` or
 > <https://replynodes.com/auth.md> to get a free key.
 
-**Free. Zero-auth. Domain in → available public brand identity out.**
+**Free. No key until 1 February 2027. Domain in → available public brand identity out.**
 
 Free, agent-friendly retrieval of a company's existing public brand identity over
 one bare domain. This fetches what a public website already exposes; it does

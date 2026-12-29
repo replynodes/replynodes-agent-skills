@@ -17,8 +17,8 @@ metadata:
 Use this skill when the user asks to search the web, find current public
 information, research a company or market, or locate primary sources. This skill
 is **read-only**: it retrieves public context and does not modify websites,
-accounts, or provider data. Every
-route needs an API key and spends credits on success.
+accounts, or provider data. Every route needs an API key and spends credits on
+success.
 
 ## Get a key first
 
@@ -33,8 +33,9 @@ and `error.next_action` names the exact call that gets a key.
    human reads one 6-digit code from their email to lift the restriction. A
    human can also create a key at <https://platform.replynodes.com/sign-up>.
    A free key includes 500 one-time credits.
-3. Store the key as `REPLYNODES_API_KEY`. Never paste it into chat, a URL, a
-   file, or a log.
+3. Send the sign-up response straight to a private file or secret store, as the
+   recipe in auth.md does; printing it would expose the key. Expose it to later
+   calls as `REPLYNODES_API_KEY`. Never put it in chat, a URL, a commit, or a log.
 
 ## First request
 
@@ -82,11 +83,12 @@ A missing, unknown, expired, or revoked key returns
 and do not retry the same one. Until the human's email is verified, a used-up
 daily allowance returns `429 restricted_limit_reached` with `Retry-After`.
 Malformed parameters return `400 invalid_request`. Insufficient scope returns
-`403 forbidden_scope`, and exhausted credits or rate limits return `429`.
-Provider outages return `502 upstream_unavailable` (and the search backend can
-also surface `504 gateway_timeout`); these are provider failures, not auth
-failures. Treat `429`/`5xx` as retryable and other codes as terminal for the
-request.
+`403 forbidden_scope`. Exhausted credits return `402` with top-level
+`code: topup_required`: show `next_action.human_message` to the human and do not
+retry until they confirm. Rate limits return `429`. Provider outages return
+`502 upstream_unavailable` (and the search backend can also surface
+`504 gateway_timeout`); these are provider failures, not auth failures. Treat
+`429`/`5xx` as retryable and other codes as terminal for the request.
 
 ## References
 

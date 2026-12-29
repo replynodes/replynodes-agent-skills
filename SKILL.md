@@ -93,11 +93,16 @@ npx skills add replynodes/replynodes-agent-skills
 A keyed route called without a credential returns HTTP `401`, and
 `error.next_action` names the exact call that gets a key. An agent needs no
 browser: ask the human which email to use, `POST` it to
-`https://platform.replynodes.com/api/agent/signup`, and store the returned key as
-`REPLYNODES_API_KEY`. It works at once with a small daily allowance
-on search, scrape, app store, Reddit, and YouTube reads; one 6-digit
-code from the human's email lifts the restriction. Full steps:
-<https://replynodes.com/auth.md>. A free key includes 500 one-time credits.
+`https://platform.replynodes.com/api/agent/signup`, and send the response straight to a
+private file or secret store, as the recipe at <https://replynodes.com/auth.md>
+does; printing it would expose the key. Use it as `REPLYNODES_API_KEY`.
+
+The new key works at once, with a small daily allowance, on web search, scrape,
+App Store, Google Play, Reddit, and YouTube reads. Map, crawl, Hacker News, and
+deeper brand routes return `403 verification_required` until the human reads you
+one 6-digit code from their email and you verify the key. When credits run out, a
+call returns `402` with top-level `code: topup_required`: show
+`next_action.human_message` to the human and do not retry until they confirm. A free key includes 500 one-time credits.
 
 ## Free-host limits
 

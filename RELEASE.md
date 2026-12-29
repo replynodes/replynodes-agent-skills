@@ -9,6 +9,7 @@ This branch prepares package version `v2.0.7` from `VERSION`.
 - Announces that the Brand and Logo endpoints need a key from 1 February 2027.
   The Markdown host stays keyless.
 - Fixes the web search parameters: the query is `q`, not `text`.
+- Documents that exhausted credits return `402 topup_required`, not `429`.
 
 ## v2.0.6 release notes
 

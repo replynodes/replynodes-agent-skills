@@ -48,7 +48,9 @@ and use the live tool names and schemas. The live server is authoritative.
 ## Errors and failure behavior
 
 A missing, unknown, expired, or revoked key returns `401 invalid_or_expired_token`;
-insufficient scope `403 forbidden_scope`; exhausted credits `429 rate_limited`;
+insufficient scope `403 forbidden_scope`; rate limits `429 rate_limited`;
+exhausted credits `402` with top-level `code: topup_required` (tell the human; do
+not retry until they confirm);
 malformed parameters `400 invalid_request`. Treat `429`/`5xx` as retryable.
 
 ## Safety

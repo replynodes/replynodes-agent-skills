@@ -17,9 +17,9 @@ metadata:
 Use this skill for requests such as "scrape this website," "extract this page to
 Markdown," "crawl this domain," or "find all pages on this site." ReplyNodes
 only reads public URLs; it does not submit forms, authenticate to private areas,
-or change a site. One whole public page as
-Markdown needs no key. The `scrape`, `map`, `crawl`, and `brand` operations need
-an API key and spend credits on success.
+or change a site. One whole public page as Markdown needs no key. The `scrape`,
+`map`, `crawl`, and `brand` operations need an API key and spend credits on
+success.
 
 ## One page, no key
 
@@ -46,8 +46,9 @@ that gets a key.
    reads one 6-digit code from their email and the key is verified. A
    human can also create a key at <https://platform.replynodes.com/sign-up>.
    A free key includes 500 one-time credits.
-3. Store the key as `REPLYNODES_API_KEY`. Never paste it into chat, a URL, a
-   file, or a log.
+3. Send the sign-up response straight to a private file or secret store, as the
+   recipe in auth.md does; printing it would expose the key. Expose it to later
+   calls as `REPLYNODES_API_KEY`. Never put it in chat, a URL, a commit, or a log.
 
 ## First request
 
@@ -99,11 +100,13 @@ expired, or revoked key returns `401 invalid_or_expired_token` with
 `error.next_action`; follow it to get a key and do not retry the same one. Until
 the human's email is verified, a used-up daily allowance returns
 `429 restricted_limit_reached` with `Retry-After`. Malformed parameters return
-`400 invalid_request`. Insufficient scope returns `403 forbidden_scope`, and
-exhausted credits or rate limits return `429`. Provider outages return
-`502 upstream_unavailable`, blocked targets `502 upstream_blocked`, and
-oversized responses `413 payload_too_large`. Treat `429`/`5xx` as retryable and
-other codes as terminal for the request.
+`400 invalid_request`. Insufficient scope returns `403 forbidden_scope`.
+Exhausted credits return `402` with top-level `code: topup_required`: show
+`next_action.human_message` to the human and do not retry until they confirm.
+Rate limits return `429`. Provider outages return `502 upstream_unavailable`,
+blocked targets `502 upstream_blocked`, and oversized responses
+`413 payload_too_large`. Treat `429`/`5xx` as retryable and other codes as
+terminal for the request.
 
 ## References
 

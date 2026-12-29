@@ -57,7 +57,8 @@ no matching `company-research` skill, so use the focused directory command above
 
 ## Example: Stripe
 
-Two keyless requests retrieve first-party evidence for `stripe.com`:
+Two requests retrieve first-party evidence for `stripe.com`. Neither needs a key
+until 1 February 2027; from then the Brand request needs a free one:
 
 ```bash
 curl --fail-with-body 'https://md.replynodes.com/https://stripe.com/'   # 200 text/markdown
@@ -287,20 +288,21 @@ URL for `free_markdown` calls. In particular, the single
   equal `source_url`, and only a `free_markdown` call may differ.
 - `http_status`: integer 100–599. `content_type`: non-empty string.
 
-## Keyless path (no API key)
+## Normal path
 
 1. Normalize a supplied domain (lowercase; trim scheme, trailing dot, path,
-   query, fragment, and `www.`). A supplied domain works through the keyless
-   Markdown and Brand HTTP surfaces. A company-name-only input is not a reliable
-   keyless domain resolver: do not guess — resolve a name only from the
-   `GET /v1/web/search` route (needs an API key) or verified Brand evidence; otherwise ask for a domain or leave identity unresolved. Preserve
-   every exact resolved source URL in evidence.
+   query, fragment, and `www.`). A supplied domain works through the Markdown and Brand
+   HTTP surfaces. A company-name-only input does not identify a
+   domain: do not guess. Resolve a name only from the `GET /v1/web/search` route
+   (needs an API key) or verified Brand evidence; otherwise ask for a domain or
+   leave identity unresolved. Preserve every exact resolved source URL in evidence.
 2. Read the homepage first through `GET https://md.replynodes.com/<target>`; for
    example, `https://md.replynodes.com/https://replynodes.com/`. Then retrieve
    machine-readable identity/basic brand metadata through
    `GET https://brand.replynodes.com/{domain}.json`. Record each raw HTTP status,
-   content type, and exact source URL. A paid MCP key is optional, never required
-   for this normal path.
+   content type, and exact source URL. Markdown never needs a
+   key. The Brand read needs a free key from 1 February 2027; without one, skip it.
+   No paid plan or MCP connection is required for this path.
 
 For first use, an agent can treat the homepage Markdown and Brand JSON responses
 as its first evidence, then add optional authenticated MCP enrichment only when
@@ -496,7 +498,7 @@ the brief, not the validator. Do not return a brief that fails any check.
 
 ## Optional authenticated MCP enrichment
 
-A key is never required for the normal path. If optional authenticated MCP is
+MCP is never required for the normal path. If optional authenticated MCP is
 available, connect to `https://mcp.replynodes.com/mcp`, run `initialize` and
 `tools/list`, and inspect each live tool schema before a call. Use only the live
 names `web_search`, `webcontext_map`, `webcontext_scrape`, `webcontext_crawl`,
