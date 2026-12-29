@@ -35,10 +35,11 @@ internal keyed route (fetcher #715/#727 keeps `/v1` provider routes keyed-only).
    ```
 
 For a **single known domain**, the merged `styleguide` object from the free
-zero-auth host `GET https://brand.replynodes.com/{domain}` also carries public
-typography signals with no key; see [`brand-kit`](../brand-kit/SKILL.md).
-Resolve an ambiguous name with `GET /v1/brand/search?query=<name>` first and use
-`GET /v1/brand/retrieve` for broader context.
+brand host `GET https://brand.replynodes.com/{domain}` also carries public
+typography signals with no key until 1 February 2027; see
+[`brand-kit`](../brand-kit/SKILL.md). Resolve an ambiguous name with
+`GET /v1/brand/search?query=<name>` first and use `GET /v1/brand/retrieve` for
+broader context.
 
 The same operations are exposed through `https://mcp.replynodes.com/mcp` with
 `Authorization: Bearer ${REPLYNODES_API_KEY}`; run `initialize` and `tools/list`

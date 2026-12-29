@@ -34,12 +34,12 @@ keyed-only).
      -H "Authorization: Bearer ${REPLYNODES_API_KEY}"
    ```
 
-For a **single known domain**, the free zero-auth host
+For a **single known domain**, the free brand host
 `GET https://brand.replynodes.com/{domain}` returns a merged `styleguide` object
-with no key; see [`brand-kit`](../brand-kit/SKILL.md). If the brand is not
-resolved, use `GET /v1/brand/search?query=<name>`; use `GET /v1/brand/retrieve`
-for general identity context and `GET /v1/brand/fonts` for dedicated typography
-data.
+with no key until 1 February 2027; see [`brand-kit`](../brand-kit/SKILL.md). If
+the brand is not resolved, use `GET /v1/brand/search?query=<name>`; use
+`GET /v1/brand/retrieve` for general identity context and `GET /v1/brand/fonts`
+for dedicated typography data.
 
 The same operations are exposed through `https://mcp.replynodes.com/mcp` with
 `Authorization: Bearer ${REPLYNODES_API_KEY}`; run `initialize` and `tools/list`

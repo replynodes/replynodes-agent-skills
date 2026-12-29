@@ -56,8 +56,8 @@ The documented PDF contract limits are exactly:
 - 1 MiB encoded response
 
 These are documented contract limits, not observed live behavior. The public
-acquisition hub documents this contract in its
-[PDF production quick start](https://github.com/replynodes/free-markdown-brand-logo-api/blob/main/README.md#production-quick-start).
+acquisition hub documents this contract in its [PDF production quick
+start](https://github.com/replynodes/free-markdown-brand-logo-api/blob/main/README.md#production-quick-start).
 
 There is no truncation: do not silently truncate a response. Report a bounded
 failure when a result cannot fit the response limit or another service limit is

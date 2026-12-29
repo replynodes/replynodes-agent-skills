@@ -2,7 +2,7 @@
 name: brand-search
 description: "Search and resolve brands or companies from a name, keyword, or domain with ReplyNodes read-only brand routes. Internal, keyed access."
 license: MIT
-compatibility: "Authenticated keyed access only: an API client or MCP-capable agent, network access, and REPLYNODES_API_KEY in a secret store. A single known domain needs no key via brand-kit."
+compatibility: "Authenticated keyed access only: an API client or MCP-capable agent, network access, and REPLYNODES_API_KEY in a secret store. A single known domain needs no key via brand-kit until 1 February 2027."
 metadata:
   internal: true
   author: ReplyNodes
@@ -35,10 +35,10 @@ companies, or change records. This is an internal keyed route (fetcher
    ```
 
 If you already have a **single known domain**, you do not need a key: the free
-zero-auth host `GET https://brand.replynodes.com/{domain}` returns the public
-brand identity; see [`brand-kit`](../brand-kit/SKILL.md). Use the returned
-canonical identifiers or domains with `GET /v1/brand/retrieve` for profile
-details.
+brand host `GET https://brand.replynodes.com/{domain}` (keyless until 1 February
+2027) returns the public brand identity; see
+[`brand-kit`](../brand-kit/SKILL.md). Use the returned canonical identifiers or
+domains with `GET /v1/brand/retrieve` for profile details.
 
 The same operations are exposed through `https://mcp.replynodes.com/mcp` with
 `Authorization: Bearer ${REPLYNODES_API_KEY}`; run `initialize` and `tools/list`

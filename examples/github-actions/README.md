@@ -4,7 +4,7 @@ These are copyable, bounded examples for real read-only research workflows. They
 
 - `company-research.yml` — produce a bounded company brief from a domain.
 - `url-to-markdown.yml` — convert a known public URL to Markdown.
-- `app-store-research.yml` — fetch one public App Store result.
+- `app-store-research.yml` — fetch one public App Store result. Needs a `REPLYNODES_API_KEY` repository secret.
 - `umbrella-research.yml` — install the umbrella router for mixed research tasks.
 - `scheduled-public-research.yml` — scheduled bounded public research with an explicit rate limit.
 

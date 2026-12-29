@@ -3,13 +3,13 @@ name: brand-kit
 description: >-
   Use when you have a company domain and need its existing public brand
   identity: logos, colors, fonts, typography, styleguide, and provenance as
-  zero-auth JSON. Fits building a branded landing page, deck, report, or
+  JSON. Fits building a branded landing page, deck, report, or
   dashboard, fetching brand assets and design tokens, or extracting a visual
   identity from a public website. Not for logo-only needs (use brand-logo) and
-  not for generating a new brand. Free, keyless, read-only; it retrieves
-  existing public signals only.
+  not for generating a new brand. Free and read-only, keyless until
+  1 February 2027; it retrieves existing public signals only.
 license: MIT
-compatibility: "Network access only for the free zero-auth brand host. An optional authenticated MCP route needs an MCP-capable agent and REPLYNODES_API_KEY in a secret store."
+compatibility: "Network access only for the free brand host until 1 February 2027, then also REPLYNODES_API_KEY. An optional authenticated MCP route needs an MCP-capable agent and REPLYNODES_API_KEY in a secret store."
 metadata:
   internal: false
   author: ReplyNodes
@@ -20,6 +20,10 @@ metadata:
 ---
 
 # Brand Kit
+
+> **From 1 February 2027 (00:00 UTC) this endpoint needs an API key.** Until then it
+> works without one. If a call returns `401`, follow `error.next_action` or
+> <https://replynodes.com/auth.md> to get a free key.
 
 **Free. Zero-auth. Domain in → available public brand identity out.**
 
@@ -91,22 +95,19 @@ public page exposes them. Fields and assets are conditional — do not assume
 every asset exists or that a returned color is an official style-guide token. A
 `styleguide` failure only degrades that one key.
 
-Successful responses are cached 24 hours per domain (`Cache-Control: public,
-max-age=86400`); `X-Cache: hit|miss` reports the cache result. The canonical
-contract is the
-[Brand intelligence guide](https://docs.replynodes.com/docs/guides/brand-intelligence).
+Successful responses are cached 24 hours per domain
+(`Cache-Control: public, max-age=86400`); `X-Cache: hit|miss` reports the cache
+result. The canonical contract is the [Brand intelligence
+guide](https://docs.replynodes.com/docs/guides/brand-intelligence).
 
 ## Anonymous limits and continuation
 
-The free Brand host is admitted through the shared anonymous quota at **Tier A:
-20 admitted requests per trusted client-IP bucket per capability per UTC day**.
-The quota key pairs the trusted IP bucket with the canonical capability
-(`brand-kit`) and the UTC day, so a Brand read does not consume a Markdown
-(`url-to-markdown`) or Logo (`brand-logo`) unit; each free capability has its own
-20/day Tier A bucket. Every anonymous response includes `X-RateLimit-Limit`,
-`X-RateLimit-Remaining`, and `X-RateLimit-Reset`. When the limit is reached the
-response is HTTP `429` with a typed envelope and a `Retry-After` header (seconds
-to the next UTC midnight):
+The free Brand host has a daily allowance per client IP, separate from the
+Markdown and Logo allowances. Every anonymous response includes
+`X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; read
+those instead of assuming a number. When the limit is reached the response is
+HTTP `429` with a typed envelope and a `Retry-After` header (seconds to the next
+UTC midnight):
 
 ```json
 {"error":{"code":"anonymous_limit_reached","message":"The anonymous daily limit has been reached; an existing authenticated free account has 500 credits.","request_id":"<id>","continuation":{"url":"https://docs.replynodes.com/docs/auth"}}}

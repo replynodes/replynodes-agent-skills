@@ -36,8 +36,7 @@ current input schema before every call.
 
 These unprefixed names are the current live App Store inventory. Do not infer
 provider tool names from older snapshots or internal prefixes. The reviewed
-`/v1/appstore/*` GET routes are keyless (Tier B: 10 requests/UTC day per
-capability); the MCP tool names remain the callable surface for keyed use.
+`/v1/appstore/*` GET routes need an API key, as do the MCP tools.
 
 ## Google Play (11)
 

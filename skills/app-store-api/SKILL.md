@@ -7,10 +7,9 @@ description: >-
   iOS app discovery, ASO (app store optimization), competitor app and review
   analysis, and developer catalog lookups. Not for Google Play (use
   google-play-api), and not for downloading, purchasing, or reviewing apps.
-  Free keyless first request, read-only, with an optional authenticated
-  continuation.
+  Read-only; needs a free API key.
 license: MIT
-compatibility: "Free and keyless for the first request (network access only; shared anonymous quota, Tier B: 10 admitted requests per trusted client-IP bucket per capability per UTC day; no account or API key). Authenticated continuation needs an API client or MCP-capable agent and REPLYNODES_API_KEY in a secret store; an existing authenticated free account has 500 credits."
+compatibility: "Needs network access and a ReplyNodes API key in REPLYNODES_API_KEY (kept in a secret store), or an MCP-capable agent signed in with OAuth or the same key. A free key includes 500 one-time credits."
 metadata:
   internal: false
   author: ReplyNodes
@@ -18,7 +17,7 @@ metadata:
   endpoint: https://api.replynodes.com
   mcp_endpoint: https://mcp.replynodes.com/mcp
   repository: https://github.com/replynodes/replynodes-agent-skills
-  keywords: [App Store API, iOS app search, App Store search, app reviews, app ratings, app developer, app privacy, similar apps, iTunes API, ASO, app store optimization, competitor apps, iOS, keyless]
+  keywords: [App Store API, iOS app search, App Store search, app reviews, app ratings, app developer, app privacy, similar apps, iTunes API, ASO, app store optimization, competitor apps, iOS]
 ---
 
 # ReplyNodes Apple App Store API
@@ -26,52 +25,41 @@ metadata:
 Read public Apple App Store records for iOS research: app search, app detail by
 id, ratings, paginated reviews, developer catalogs, privacy details, iTunes
 collections, search-term suggestions, and similar apps. This skill is
-**read-only** for public store data. The reviewed `/v1/appstore/*` GET routes are
-admitted through the shared anonymous quota with **no key required** (Tier B:
-10 requests per UTC day per capability). A presented credential stays on the
-authenticated API-key/credits path. ReplyNodes cannot purchase, submit reviews,
-manage an Apple account, or modify listings.
+**read-only** for public store data. Every route needs an API key and spends
+credits on success. ReplyNodes cannot purchase, submit reviews, manage an Apple
+account, or modify listings.
 
-## Fastest working production path (no key first)
+## Get a key first
 
-1. Send one read-only GET with no credentials:
+These routes need a ReplyNodes API key. A call without one returns HTTP `401`,
+and `error.next_action` names the exact call that gets a key.
 
-   ```bash
-   curl --fail-with-body \
-     'https://api.replynodes.com/v1/appstore/search?term=notion&country=us&num=1'
-   ```
+1. If `REPLYNODES_API_KEY` is set in the host secret store, use it.
+2. Otherwise follow <https://replynodes.com/auth.md>. An agent needs no browser:
+   ask the human which email to use, then `POST` it to
+   `https://platform.replynodes.com/api/agent/signup`. The response returns a
+   restricted key at once, with a small daily allowance on these routes. The
+   human reads one 6-digit code from their email to lift the restriction. A
+   human can also create a key at <https://platform.replynodes.com/sign-up>.
+   A free key includes 500 one-time credits.
+3. Store the key as `REPLYNODES_API_KEY`. Never paste it into chat, a URL, a
+   file, or a log.
 
-   This first request needs no account, API key, or MCP connection. The reviewed
-   `/v1/appstore/*` GET routes share one anonymous bucket at **Tier B: 10
-   admitted requests per trusted client-IP bucket per capability per UTC day**.
-   Every anonymous response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
-   and `X-RateLimit-Reset`.
+## First request
 
-2. Use the returned app id for detail, ratings, reviews, privacy, and similar
-   routes. Keep each request inside the 10/day anonymous bucket.
+```bash
+curl --fail-with-body \
+  'https://api.replynodes.com/v1/appstore/search?term=notion&country=us&num=1' \
+  -H "Authorization: Bearer ${REPLYNODES_API_KEY}"
+```
 
-## Authenticated continuation after the limit
+Use the returned app id for detail, ratings, reviews, privacy, and similar
+routes.
 
-The same operations are exposed through the production MCP endpoint
-`https://mcp.replynodes.com/mcp` and at the REST origin
-`https://api.replynodes.com`, both requiring a ReplyNodes API key. Authenticated
-API-key, OAuth, and dashboard callers bypass the anonymous quota and use the
-existing auth/credits path; an existing authenticated free account has 500
-credits.
-
-1. Create a free ReplyNodes account and API key at
-   <https://docs.replynodes.com/docs/auth>.
-2. Store the key in the host secret store as `REPLYNODES_API_KEY` — never paste
-   it into chat, a URL, a file, or a log.
-
-   ```bash
-   curl --fail-with-body \
-     'https://api.replynodes.com/v1/appstore/search?term=notion&country=us&num=1' \
-     -H "Authorization: Bearer ${REPLYNODES_API_KEY}"
-   ```
-
-3. Run MCP `initialize` and `tools/list` and use the live tool names and
-   schemas; the live server is authoritative.
+The same operations are available through the production MCP endpoint
+`https://mcp.replynodes.com/mcp`, with OAuth or the same key. Run MCP
+`initialize` and `tools/list` and use the live tool names and schemas; the live
+server is authoritative.
 
 ## Supported operations (live routes, live schema wins)
 
@@ -107,22 +95,20 @@ honestly. Do not invent install counts, rankings, or write operations.
 
 ## Errors and failure behavior
 
-Without a key, exceeding the anonymous Tier B bucket returns HTTP `429` with
-`code: anonymous_limit_reached`, a `Retry-After` header (seconds to the next UTC
-midnight), the same `X-RateLimit-*` headers, and a machine-readable
-`continuation` object pointing to <https://docs.replynodes.com/docs/auth>.
-Malformed parameters return `400 invalid_request` and consume no quota. With a
-key, a missing, unknown, expired, or revoked key returns
-`401 invalid_or_expired_token`; insufficient scope returns `403 forbidden_scope`;
-exhausted credits return `429 rate_limited`. Provider outages return
-`502 upstream_unavailable`. Treat `429`/`5xx` as retryable and other codes as
-terminal for the request.
+A missing, unknown, expired, or revoked key returns
+`401 invalid_or_expired_token` with `error.next_action`; follow it to get a key
+and do not retry the same one. Until the human's email is verified, a used-up
+daily allowance returns `429 restricted_limit_reached` with `Retry-After`.
+Malformed parameters return `400 invalid_request`. Insufficient scope returns
+`403 forbidden_scope`, and exhausted credits or rate limits return `429`.
+Provider outages return `502 upstream_unavailable`. Treat `429`/`5xx` as
+retryable and other codes as terminal for the request.
 
 ## References
 
 - Canonical capabilities and OpenAPI:
   <https://api.replynodes.com/v1/capabilities>
-- Authentication and free-account continuation:
+- Authentication:
   <https://docs.replynodes.com/docs/auth>
 - Production MCP: <https://mcp.replynodes.com/mcp>
 
