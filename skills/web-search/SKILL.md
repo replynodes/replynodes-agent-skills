@@ -1,8 +1,8 @@
 ---
 name: web-search
-description: "Web search API for agents: find current public facts, source discovery, official homepages, and primary URLs with read-only ReplyNodes search. Free keyless first request, with authenticated continuation."
+description: "Web search API for agents: find current public facts, source discovery, official homepages, and primary URLs with read-only ReplyNodes search. Needs a free API key."
 license: MIT
-compatibility: "Free and keyless for the first request (network access only; shared anonymous quota, Tier B: 10 admitted requests per trusted client-IP bucket per capability per UTC day; no account or API key). Authenticated continuation needs an API client or MCP-capable agent and REPLYNODES_API_KEY in a secret store; an existing authenticated free account has 500 credits."
+compatibility: "Needs network access and a ReplyNodes API key in REPLYNODES_API_KEY (kept in a secret store), or an MCP-capable agent signed in with OAuth or the same key. A free key includes 500 one-time credits."
 metadata:
   internal: true
   author: ReplyNodes
@@ -17,58 +17,48 @@ metadata:
 Use this skill when the user asks to search the web, find current public
 information, research a company or market, or locate primary sources. This skill
 is **read-only**: it retrieves public context and does not modify websites,
-accounts, or provider data. The reviewed `GET /v1/web/search` route is admitted
-through the shared anonymous quota with **no key required** (Tier B: 10 requests
-per UTC day per capability); a presented credential stays on the authenticated
-API-key/credits path.
+accounts, or provider data. Every route needs an API key and spends credits on
+success.
 
-## Fastest working production path (no key first)
+## Get a key first
 
-1. Run one search with no credentials:
+These routes need a ReplyNodes API key. A call without one returns HTTP `401`,
+and `error.next_action` names the exact call that gets a key.
 
-   ```bash
-   curl --fail-with-body \
-     'https://api.replynodes.com/v1/web/search?text=replynodes&limit=5'
-   ```
+1. If `REPLYNODES_API_KEY` is set in the host secret store, use it.
+2. Otherwise follow <https://replynodes.com/auth.md>. An agent needs no browser:
+   ask the human which email to use, then `POST` it to
+   `https://platform.replynodes.com/api/agent/signup`. The response returns a
+   restricted key at once, with a small daily allowance on these routes. The
+   human reads one 6-digit code from their email to lift the restriction. A
+   human can also create a key at <https://platform.replynodes.com/sign-up>.
+   A free key includes 500 one-time credits.
+3. Send the sign-up response straight to a private file or secret store, as the
+   recipe in auth.md does; printing it would expose the key. Expose it to later
+   calls as `REPLYNODES_API_KEY`. Never put it in chat, a URL, a commit, or a log.
 
-   This first request needs no account, API key, or MCP connection. The
-   `GET /v1/web/search` route shares one anonymous bucket at **Tier B: 10
-   admitted requests per trusted client-IP bucket per capability per UTC day**.
-   Every anonymous response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
-   and `X-RateLimit-Reset`.
+## First request
 
-2. Inspect promising primary URLs. For a single known public page you do not
-   need a key either: use the free Markdown host
-   `GET https://md.replynodes.com/<url>` (see the `url-to-markdown` skill).
+```bash
+curl --fail-with-body \
+  'https://api.replynodes.com/v1/web/search?q=replynodes&limit=5' \
+  -H "Authorization: Bearer ${REPLYNODES_API_KEY}"
+```
 
-## Authenticated continuation after the limit
+Then inspect promising primary URLs. Reading a single known public page needs no
+key: use the free Markdown host `GET https://md.replynodes.com/<url>` (see the
+`url-to-markdown` skill).
 
-The same operation is exposed through the production MCP endpoint
-`https://mcp.replynodes.com/mcp` and at the REST origin
-`https://api.replynodes.com`, both requiring a ReplyNodes API key. Authenticated
-API-key, OAuth, and dashboard callers bypass the anonymous quota and use the
-existing auth/credits path; an existing authenticated free account has 500
-credits.
-
-1. Create a free ReplyNodes account and API key at
-   <https://docs.replynodes.com/docs/auth>.
-2. Store the key in the host secret store as `REPLYNODES_API_KEY` — never paste
-   it into chat, a URL, a file, or a log.
-
-   ```bash
-   curl --fail-with-body \
-     'https://api.replynodes.com/v1/web/search?text=replynodes&limit=5' \
-     -H "Authorization: Bearer ${REPLYNODES_API_KEY}"
-   ```
-
-3. Run MCP `initialize` and `tools/list` and use the live tool names and
-   schemas; the live server is authoritative.
+The same operations are available through the production MCP endpoint
+`https://mcp.replynodes.com/mcp`, with OAuth or the same key. Run MCP
+`initialize` and `tools/list` and use the live tool names and schemas; the live
+server is authoritative.
 
 ## Supported operation (live route, live schema wins)
 
 | Operation | Route | Required params |
 | --- | --- | --- |
-| Web search | `GET /v1/web/search` | `text` (optional `engines`, `lang`, `region`, `date`, `site`, `limit`, `start`) |
+| Web search | `GET /v1/web/search` | `q` (optional `limit` 1–50, `page`, `language`, `time_range` = `day`, `week` or `month`, `engines`) |
 
 The API origin is `https://api.replynodes.com`. Live capabilities and the
 canonical schema are at <https://api.replynodes.com/v1/capabilities>.
@@ -76,9 +66,9 @@ canonical schema are at <https://api.replynodes.com/v1/capabilities>.
 ## Worked scenarios
 
 - **Locate an official homepage.**
-  `GET /v1/web/search?text=<company>+official+site&limit=5`.
-- **Scoped site search.** `GET /v1/web/search?text=<query>&site=example.com`.
-- **Recency window.** `GET /v1/web/search?text=<topic>&date=<window>`.
+  `GET /v1/web/search?q=<company>+official+site&limit=5`.
+- **Next page.** `GET /v1/web/search?q=<query>&page=2`.
+- **Recency window.** `GET /v1/web/search?q=<topic>&time_range=week`.
 
 Search for the entity, question, or distinctive terms, then inspect primary URLs.
 Preserve source URLs and dates. Prefer primary sources; cross-check important or
@@ -88,14 +78,14 @@ absent from the live schema.
 
 ## Errors and failure behavior
 
-Without a key, exceeding the anonymous Tier B bucket returns HTTP `429` with
-`code: anonymous_limit_reached`, a `Retry-After` header (seconds to the next UTC
-midnight), the same `X-RateLimit-*` headers, and a machine-readable
-`continuation` object pointing to <https://docs.replynodes.com/docs/auth>.
-Malformed parameters return `400 invalid_request` and consume no quota. With a
-key, a missing, unknown, expired, or revoked key returns
-`401 invalid_or_expired_token`; insufficient scope returns `403 forbidden_scope`;
-exhausted credits return `429 rate_limited`. Provider outages return
+A missing, unknown, expired, or revoked key returns
+`401 invalid_or_expired_token` with `error.next_action`; follow it to get a key
+and do not retry the same one. Until the human's email is verified, a used-up
+daily allowance returns `429 restricted_limit_reached` with `Retry-After`.
+Malformed parameters return `400 invalid_request`. Insufficient scope returns
+`403 forbidden_scope`. Exhausted credits return `402` with top-level
+`code: topup_required`: show `next_action.human_message` to the human and do not
+retry until they confirm. Rate limits return `429`. Provider outages return
 `502 upstream_unavailable` (and the search backend can also surface
 `504 gateway_timeout`); these are provider failures, not auth failures. Treat
 `429`/`5xx` as retryable and other codes as terminal for the request.
@@ -104,7 +94,7 @@ exhausted credits return `429 rate_limited`. Provider outages return
 
 - Canonical capabilities and OpenAPI:
   <https://api.replynodes.com/v1/capabilities>
-- Authentication and free-account continuation:
+- Authentication:
   <https://docs.replynodes.com/docs/auth>
 - Production MCP: <https://mcp.replynodes.com/mcp>
 

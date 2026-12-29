@@ -10,19 +10,19 @@ If you are an agent or a developer routing a task, match the job to one skill:
 
 | If the task is… | Use | Key needed? |
 | --- | --- | --- |
-| "Give me a cited brief on this company / domain" | `company-research` | No |
-| "Compare us with these competitors" (real domains known) | `competitor-research` | No to start |
+| "Give me a cited brief on this company / domain" | `company-research` | No to start (Brand step: from 1 February 2027) |
+| "Compare us with these competitors" (real domains known) | `competitor-research` | No to start; yes for search, app, and community data |
 | "Read this public URL as Markdown" / "feed this page to an LLM" | `url-to-markdown` | No |
-| "Get this company's logo, colors, fonts, styleguide" | `brand-kit` | No |
-| "Just the logo for this domain" | `brand-logo` | No |
-| "Search iOS apps / App Store reviews / ratings / privacy / developer apps / similar apps" | `app-store-api` | No for first request |
-| Anything else on the public web, or unsure | `replynodes` (umbrella router) | No to start |
+| "Get this company's logo, colors, fonts, styleguide" | `brand-kit` | From 1 February 2027 |
+| "Just the logo for this domain" | `brand-logo` | From 1 February 2027 |
+| "Search iOS apps / App Store reviews / ratings / privacy / developer apps / similar apps" | `app-store-api` | Yes (free key) |
+| Anything else on the public web, or unsure | `replynodes` (umbrella router) | Depends on the route |
 
 Machine-readable index for agents: [`llms.txt`](llms.txt).
 
 For routes beyond these skills (search, site map/crawl, Reddit, Hacker News, richer brand routes), re-fetch the live capabilities document at <https://api.replynodes.com/v1/capabilities> and call only routes it marks callable. Agent sign-up: <https://replynodes.com/auth.md> then <https://replynodes.com/quickstart.md>.
 
-Try it with no account or API key (rate limited per day; see limits below):
+Try it with no account or API key (rate limited per day; the Brand host needs a key from 1 February 2027):
 
 ```bash
 curl -s https://md.replynodes.com/https://replynodes.com/ | head
@@ -108,20 +108,17 @@ Fields and assets are conditional. This retrieves existing public signals; it
 does not generate a brand, grant licensing rights, or promise that every asset
 exists.
 
-The free capabilities are admitted through one shared anonymous quota, each in its
-own bucket keyed by trusted client-IP bucket + capability + UTC day: **Tier A
-(20 requests/day)** for the Markdown and Brand hosts plus the keyless
-`GET https://api.replynodes.com/v1/brand/logo` endpoint (`url-to-markdown`,
-`brand-kit`, `brand-logo`), and
-**Tier B (10/day)** for the reviewed keyless `/v1` primitives — web search,
-single-page scrape, App Store, Google Play, Reddit, and YouTube. Every anonymous
-response carries `X-RateLimit-*` headers. Over the limit the API returns HTTP
-`429` with code `anonymous_limit_reached`, a `Retry-After` header, and a
-machine-readable `continuation` object. Offer the existing free-account/API-key
-continuation at <https://docs.replynodes.com/docs/auth> (an existing
-authenticated free account has 500 credits); never ask a user to paste a key into
-chat. The `img.replynodes.com` Logo host is a separate anonymous surface with no
-published fixed limit.
+The Markdown host needs no key. The Brand and Logo endpoints need none until
+1 February 2027 (00:00 UTC), and need one from then. These free endpoints have a daily
+allowance per client IP, reported in the `X-RateLimit-*` headers; over it they
+return HTTP `429` with code `anonymous_limit_reached` and a `Retry-After` header.
+The `img.replynodes.com` host has no published fixed limit.
+
+Every other route, including web search, scrape, App Store, Google Play, Reddit,
+and YouTube, needs an API key. Without one it returns HTTP `401`, and
+`error.next_action` names the call that gets a key. Agents can sign up without a
+browser: see <https://replynodes.com/auth.md>. A free key includes 500 one-time
+credits. Never ask a user to paste a key into chat.
 
 ## Additional public skills
 
@@ -130,9 +127,9 @@ primary first-install choices above:
 
 | Skill | Task/use | Key requirement |
 | --- | --- | --- |
-| `replynodes` | Route current public research across free HTTP paths and optional MCP enrichment. | Zero-auth-first for free Markdown, Brand, and Logo, and for the free keyless `/v1` primitives; deeper MCP enrichment is keyed. |
-| `competitor-research` | Compare verified public company domains and alternatives. | Known domains and the keyless `/v1` primitives start free; deeper map/crawl, brand, and Hacker News routes are keyed. |
-| `app-store-api` | Read Apple App Store app, review, rating, developer, privacy, and similar-app data. | Free keyless first request (Tier B, 10/day); an API key is only needed for continuation past the limit. |
+| `replynodes` | Route current public research across free HTTP paths and optional MCP enrichment. | None for Markdown; Brand and Logo need a key from 1 February 2027; all other routes and MCP need one. |
+| `competitor-research` | Compare verified public company domains and alternatives. | Known domains start free; search, scrape, app, community, map/crawl, and deeper brand routes are keyed. |
+| `app-store-api` | Read Apple App Store app, review, rating, developer, privacy, and similar-app data. | Needs an API key; a free key includes 500 one-time credits. |
 
 `pdf-to-markdown` is not listed as public/live: its documented no-key direct
 HTTP contract is pending production deployment and readback. Other nested
@@ -141,20 +138,16 @@ provider-focused skills remain internal/provider skills; see the
 
 ## Free public endpoints
 
-These documented endpoints need no account or API key:
+The Markdown host needs no account or API key. The other three need none until
+1 February 2027, and need a key from then:
 
 - `https://md.replynodes.com/{url}` — a public page as clean Markdown.
-- `https://brand.replynodes.com/{domain}` — a free, zero-auth brand kit for one
-  public domain. Append `.json` for machine-readable retrieval.
-- `https://img.replynodes.com/{domain}` — one public-domain logo image with no
-  signup, API key, or published fixed limit; see the focused `brand-logo` skill
+- `https://brand.replynodes.com/{domain}` — a free brand kit for one public
+  domain. Append `.json` for machine-readable retrieval.
+- `https://img.replynodes.com/{domain}` — one public-domain logo image, with no
+  published fixed limit; see the focused `brand-logo` skill
   for fallback behavior.
-- `https://api.replynodes.com/v1/brand/logo?domain={domain}` — keyless JSON logo
-  lookup (Tier A, 20/day per capability).
-- The reviewed keyless `/v1` primitives need no key either (Tier B, 10/day per
-  capability): `GET /v1/web/search`, `GET /v1/webcontext/scrape`, and the
-  `/v1/appstore/*`, `/v1/googleplay/*`, `/v1/reddit/*`, and `/v1/youtube/*`
-  reads. An API key is only needed for continuation past the anonymous limit.
+- `https://api.replynodes.com/v1/brand/logo?domain={domain}` — JSON logo lookup.
 
 The [ReplyNodes home page](https://replynodes.com/) is the product entry point;
 the canonical Agent Skills source is

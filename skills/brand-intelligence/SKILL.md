@@ -21,7 +21,7 @@ identity retrieval is **`brand-kit`**; install that slug.
 ## What to do instead
 
 - **Public brand identity for one known domain** → `brand-kit`:
-  `GET https://brand.replynodes.com/{domain}` (free, zero-auth, read-only).
+  `GET https://brand.replynodes.com/{domain}` (free, read-only, keyless until 1 February 2027).
 - **Logo-only intent** → [`brand-logo`](../brand-logo/SKILL.md).
 - **Keyed brand operations** (`/v1/brand/search`, `/v1/brand/retrieve`,
   `/v1/brand/fonts`, `/v1/brand/styleguide`, `/v1/brand/logo`) via

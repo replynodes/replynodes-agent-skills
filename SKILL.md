@@ -2,38 +2,33 @@
 name: replynodes
 description: >-
   Use when a task needs current public web data and no more specific
-  ReplyNodes skill applies. ReplyNodes is the keyless public-data
-  layer for AI agents. Use it to turn a known URL into clean
+  ReplyNodes skill applies. ReplyNodes is a public-data layer
+  for AI agents. Use it to turn a known URL into clean
   Markdown for LLM context, fetch a domain's public brand kit, colors, fonts,
   or logo, run a web search, scrape or map a site, and build bounded, cited
-  briefs about a company, competitor, app, or community. Free and zero-auth
-  first for Markdown, Brand, Logo, and the reviewed /v1 web-search, scrape,
-  App Store, Google Play, Reddit, and YouTube reads; optional MCP enrichment
-  is keyed. Not for private accounts, logins, or any write action.
+  briefs about a company, competitor, app, or community. Markdown
+  reads need no key; Brand and Logo need none until 1 February 2027; everything
+  else needs a free API key. Not for private accounts, logins, or any write action.
 license: MIT
-compatibility: "Network access is enough for the free, zero-auth Markdown and Brand hosts (Tier A, 20/day per capability) and the `img.replynodes.com` Logo host (no published fixed limit), and for the reviewed keyless `/v1` primitives (web search, single-page scrape, App Store, Google Play, Reddit, YouTube) admitted through the shared anonymous quota (Tier B, 10/day per capability); the keyless `GET https://api.replynodes.com/v1/brand/logo` route is Tier A (20/day). Authenticated continuation and deeper routes (site map/crawl, brand search/retrieve, Hacker News, MCP) need an API client or MCP-capable agent and REPLYNODES_API_KEY in a secret store; an existing authenticated free account has 500 credits."
+compatibility: "Network access is enough for the free Markdown host, and until 1 February 2027 for the Brand and Logo hosts and `GET /v1/brand/logo`. Every other route (web search, scrape, map, crawl, App Store, Google Play, Reddit, YouTube, Hacker News, deeper brand routes) and MCP need REPLYNODES_API_KEY in a secret store, or OAuth for MCP. A free key includes 500 one-time credits."
 metadata:
   internal: false
   author: ReplyNodes
   version: "2.0.0"
   endpoint: https://mcp.replynodes.com/mcp
-  keywords: [web research, company research, competitor research, brand kit, url to markdown, web scraping, web search, app store research, reddit search, youtube research, public data, public web, keyless, zero-auth, ai agent]
+  keywords: [web research, company research, competitor research, brand kit, url to markdown, web scraping, web search, app store research, reddit search, youtube research, public data, public web, ai agent]
 ---
 
 # ReplyNodes research skill
 
-ReplyNodes is a public-data layer for AI agents. Start with the free
-zero-auth path that matches the user's intent, then add optional keyed
-enrichment when search, discovery, bounded crawl, or provider/app/community
-evidence is needed. Preserve source URLs and clear freshness limits.
+ReplyNodes is a public-data layer for AI agents. Start with the free path when a
+URL or domain is known, then use keyed routes when search, discovery, bounded
+crawl, or provider/app/community evidence is needed. Preserve source URLs and
+clear freshness limits.
 
-The free Markdown, Brand, and Logo hosts are anonymous with no key: Markdown and
-Brand are Tier A (20/day per capability) and the `img.replynodes.com` Logo host
-has no published fixed limit. The reviewed keyless `/v1` primitives (web search,
-single-page scrape, App Store, Google Play, Reddit, YouTube) are admitted
-through the same shared anonymous quota (Tier B, 10/day per capability), and the
-keyless `GET /v1/brand/logo` route is Tier A (20/day). Deeper `/v1` routes and
-MCP are authenticated and metered. This skill teaches task routing; it is not a
+The Markdown host needs no key. The Brand and Logo hosts need none until
+1 February 2027 (00:00 UTC), and need one from then. Every other `/v1` route and MCP
+are authenticated and metered. This skill teaches task routing; it is not a
 replacement for the live capabilities document or MCP `tools/list`.
 
 ## When to use ReplyNodes
@@ -71,45 +66,50 @@ memory. Preserve the source URL for each important claim.
 3. Logo-only intent → free Logo:
    `GET https://img.replynodes.com/{domain}` with a bare domain. Report whether
    the result is a detected logo, favicon, or deterministic placeholder.
-4. Free keyless `/v1` primitives for an unknown topic or current public fact
-   (`/v1/web/search`), a selector-scoped single-page read
-   (`/v1/webcontext/scrape`), or App Store, Google Play, Reddit, and YouTube
-   reads (Tier B, no key).
-5. Only afterward, use optional keyed access for site map/crawl, deeper brand
-   routes, Hacker News, or other authenticated enrichment.
+4. Unknown topic, selectors, or app, video, and community data → keyed `/v1`
+   routes: `/v1/web/search`, `/v1/webcontext/scrape`, App Store, Google Play,
+   Reddit, and YouTube reads, plus site map/crawl, deeper brand routes, and
+   Hacker News. See [Get a key](#get-a-key).
 
-Steps 1–4 need no account or API key. A direct install is:
+Step 1 needs no account or API key. Steps 2 and 3 need none until
+1 February 2027. A direct install is:
 
 ```bash
 npx skills add replynodes/replynodes-agent-skills
 ```
 
-## Auth and keyless classification
+## Which routes need a key
 
-| Surface | Classification | Tier / limit |
-| --- | --- | --- |
-| Markdown `md.replynodes.com/<target>` | Anonymous, free | Tier A: 20/day per trusted client-IP bucket + capability + UTC day |
-| Brand `brand.replynodes.com/<domain>` | Anonymous, free | Tier A: 20/day per capability bucket |
-| Logo `img.replynodes.com/<domain>` | Anonymous, free | existing anonymous surface; no published fixed limit |
-| `GET /v1/brand/logo` | Anonymous, free | Tier A: 20/day per capability bucket; no Bearer header required |
-| `GET /v1/web/search`, `GET /v1/webcontext/scrape` | Anonymous, free | Tier B: 10/day per capability bucket |
-| `/v1/appstore/*`, `/v1/googleplay/*`, `/v1/reddit/*`, `/v1/youtube/*` GET reads | Anonymous, free | Tier B: 10/day per capability bucket |
-| `GET /v1/webcontext/map`, `/crawl`, `/brand`, `/v1/brand/search`, `/retrieve`, `/fonts`, `/styleguide`, `/v1/hackernews/*` | Keyed-only, metered | authenticated routes; not in the anonymous policy |
-| MCP `mcp.replynodes.com/mcp` | Keyed | `Authorization: Bearer ${REPLYNODES_API_KEY}` |
+| Surface | Key needed? |
+| --- | --- |
+| Markdown `md.replynodes.com/<target>` | No |
+| Brand `brand.replynodes.com/<domain>` | From 1 February 2027 |
+| Logo `img.replynodes.com/<domain>` and `GET /v1/brand/logo` | From 1 February 2027 |
+| `GET /v1/web/search`, `/v1/webcontext/*`, `/v1/appstore/*`, `/v1/googleplay/*`, `/v1/reddit/*`, `/v1/youtube/*`, `/v1/hackernews/*`, other `/v1/brand/*` | Yes |
+| MCP `mcp.replynodes.com/mcp` | Yes: OAuth, or `Authorization: Bearer ${REPLYNODES_API_KEY}` |
 
-## Anonymous limits and continuation
+## Get a key
 
-The shared anonymous quota admits each free capability in its own bucket, keyed by
-trusted client-IP bucket + canonical capability + UTC calendar day. **Tier A
-(20/day)**: `url-to-markdown`, `brand-kit`, `brand-logo` — the Markdown and Brand
-hosts plus the keyless `GET /v1/brand/logo` endpoint. The `img.replynodes.com`
-Logo host is a separate anonymous surface with no published fixed limit.
-**Tier B (10/day)**: `web-search`,
-`web-scraping` (the bounded single-page `scrape` only), `app-store-api`,
-`google-play-api`, `reddit-api`, `youtube-api`. Valid requests consume one unit
-before cache or upstream work; malformed, blocked, or non-GET/HEAD requests
-consume none. Every anonymous response carries `X-RateLimit-Limit`,
-`X-RateLimit-Remaining`, and `X-RateLimit-Reset`.
+A keyed route called without a credential returns HTTP `401`, and
+`error.next_action` names the exact call that gets a key. An agent needs no
+browser: ask the human which email to use, `POST` it to
+`https://platform.replynodes.com/api/agent/signup`, and send the response straight to a
+private file or secret store, as the recipe at <https://replynodes.com/auth.md>
+does; printing it would expose the key. Use it as `REPLYNODES_API_KEY`.
+
+The new key works at once, with a small daily allowance, on web search, scrape,
+App Store, Google Play, Reddit, and YouTube reads. Map, crawl, Hacker News, and
+deeper brand routes return `403 verification_required` until the human reads you
+one 6-digit code from their email and you verify the key. When credits run out, a
+call returns `402` with top-level `code: topup_required`: show
+`next_action.human_message` to the human and do not retry until they confirm. A free key includes 500 one-time credits.
+
+## Free-host limits
+
+The free hosts have a daily allowance per client IP, separate for each
+capability. Malformed, blocked, or non-GET/HEAD requests consume none.
+Every anonymous response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
+and `X-RateLimit-Reset`; read those instead of assuming a number.
 
 When the limit is reached the response is HTTP `429` with a typed envelope and a
 `Retry-After` header (seconds to the next UTC midnight):
@@ -139,8 +139,8 @@ Authorization: Bearer ${REPLYNODES_API_KEY}
 
 Store the key in the agent's secret/environment store. Never paste a real key
 into a prompt, URL, committed file, tool result, or log. If no key is available,
-direct the user to <https://docs.replynodes.com/docs/auth>; never fabricate a
-key. A generic remote-MCP configuration is:
+follow [Get a key](#get-a-key); never fabricate one. A generic remote-MCP
+configuration is:
 
 ```json
 {
@@ -163,17 +163,17 @@ old README. The live
 Choose the narrowest surface that answers the request, then combine surfaces when
 the question is comparative or investigative.
 
-| User intent | Start with (free keyless) | Add when useful |
+| User intent | Start with | Add when useful |
 | --- | --- | --- |
-| One known webpage | Markdown host, or `/v1/webcontext/scrape` for selectors | authenticated map/crawl for site structure |
+| One known webpage | Markdown host (no key), or `/v1/webcontext/scrape` for selectors (keyed) | map/crawl for site structure (keyed) |
 | What pages exist on a site? | — | `/v1/webcontext/map` (keyed) |
 | Several same-origin pages | — | `/v1/webcontext/crawl` (keyed) |
-| Unknown topic or current public fact | `/v1/web/search` (Tier B) | — |
+| Unknown topic or current public fact | `/v1/web/search` (keyed) | — |
 | Company identity and assets | Brand host, then Logo or `/v1/brand/logo` | `/v1/brand/retrieve`, `/v1/brand/fonts`, `/v1/brand/styleguide` (keyed) |
-| iOS app research | `/v1/appstore/*` (Tier B) | — |
-| Android app research | `/v1/googleplay/*` (Tier B) | — |
-| YouTube coverage | `/v1/youtube/*` (Tier B) | — |
-| Reddit opinions or discussion | `/v1/reddit/*` (Tier B) | — |
+| iOS app research | `/v1/appstore/*` (keyed) | — |
+| Android app research | `/v1/googleplay/*` (keyed) | — |
+| YouTube coverage | `/v1/youtube/*` (keyed) | — |
+| Reddit opinions or discussion | `/v1/reddit/*` (keyed) | — |
 | Developer and technical discussion | — | `/v1/hackernews/*` (keyed) |
 
 Provider skill routing: `url-to-markdown`, `brand-kit`, `brand-logo`,
@@ -187,10 +187,9 @@ this snapshot.
 
 1. Clarify the research question, target entity, freshness requirement, and
    desired output.
-2. Use the free keyless primitives first: Markdown, Brand, or the img Logo host
-   when a URL or domain is known, and `/v1/web/search` (Tier B) when the topic or
-   identifier is unknown. Use keyed routes only for continuation, deeper
-   enrichment, or discovery the keyless primitives cannot cover.
+2. Use the free hosts first: Markdown, Brand, or the img Logo host when a URL or
+   domain is known. Use the keyed `/v1/web/search` when the topic or identifier is
+   unknown, and other keyed routes for what the free hosts cannot cover.
 3. Prefer primary sites and provider records; use community sources to measure
    discussion, not as proof of official claims.
 4. Use map/crawl/scrape deliberately: map discovers URLs, crawl gathers bounded
@@ -215,15 +214,15 @@ bounded output contract.
 
 For known domains, start with free Markdown and Brand JSON, adding Logo only when
 logo intent fits. Then optionally inspect app-store records and community
-coverage. Resolve names without verified domains with the free keyless
-`/v1/web/search` (Tier B) first and treat the result as unverified until a
-primary source confirms it; use keyed search only as continuation. Do not guess.
+coverage. Resolve names without verified domains with the keyed
+`/v1/web/search` and treat the result as unverified until a primary source
+confirms it. Do not guess.
 Normalize comparison fields before synthesizing. See
 [`competitor-research`](skills/competitor-research/SKILL.md).
 
 ### Mobile-app research
 
-Resolve the app with the free keyless App Store or Google Play search (Tier B),
+Resolve the app with the keyed App Store or Google Play search,
 then fetch details, ratings, reviews, privacy/data-safety disclosures, developer
 apps, availability, and similar apps as supported. Use web, Reddit, and YouTube
 only for external context around the store record.
@@ -231,7 +230,7 @@ only for external context around the store record.
 ### Content and brand research
 
 For a topic, search the web, search YouTube, fetch video metadata/transcripts or
-comments, and search Reddit — all free keyless Tier B — plus keyed Hacker News.
+comments, and search Reddit and Hacker News. All of these are keyed.
 For brand reconstruction, retrieve the brand profile from the free Brand host,
 add fonts/styleguide where needed, then scrape relevant official pages. Do not
 treat a logo or color result as proof of ownership without the source URL.

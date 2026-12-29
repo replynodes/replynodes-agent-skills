@@ -19,9 +19,12 @@ jobs:
       - name: Search public App Store data
         env:
           SEARCH_TERM: ${{ inputs.term }}
+          # Add your ReplyNodes API key as a repository secret with this name.
+          REPLYNODES_API_KEY: ${{ secrets.REPLYNODES_API_KEY }}
         run: |
           set -euo pipefail
           curl --fail-with-body --max-time 20 --get 'https://api.replynodes.com/v1/appstore/search' \
+            -H "Authorization: Bearer ${REPLYNODES_API_KEY}" \
             --data-urlencode "term=${SEARCH_TERM}" --data 'country=us' --data 'num=1' -o appstore.json
       - uses: actions/upload-artifact@v4
         with:

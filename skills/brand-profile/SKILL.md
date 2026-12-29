@@ -21,8 +21,8 @@ taxonomy #56) merged `brand-profile` guidance into the canonical
 
 ## What to do instead
 
-For a single known domain, request the free, zero-auth brand host — no API key,
-account, signup, MCP server, or credits are required:
+For a single known domain, request the free brand host. It needs no API
+key, account, or MCP server until 1 February 2027; from then it needs a key:
 
 ```bash
 curl --fail-with-body https://brand.replynodes.com/replynodes.com
@@ -31,24 +31,22 @@ curl --fail-with-body https://brand.replynodes.com/replynodes.com
 Send a bare public domain only — no scheme, port, path, query, or credentials.
 `www.` and a trailing slash are normalized. `GET https://brand.replynodes.com/`
 returns a small usage document. Append `.json` for the machine-readable
-readback. The canonical contract is the
-[Brand intelligence guide](https://docs.replynodes.com/docs/guides/brand-intelligence),
-and the full response shape and field list live in
-[`brand-kit`](../brand-kit/SKILL.md).
+readback. The canonical contract is the [Brand intelligence
+guide](https://docs.replynodes.com/docs/guides/brand-intelligence), and the full
+response shape and field list live in [`brand-kit`](../brand-kit/SKILL.md).
 
 ## Anonymous limits and errors (reconciled to production)
 
-The brand host shares the anonymous quota with the Markdown host: **20 admitted
-requests per trusted client-IP bucket per UTC day**, with `X-RateLimit-Limit`,
-`X-RateLimit-Remaining`, and `X-RateLimit-Reset` on every anonymous response.
-Over the limit the response is HTTP `429 anonymous_limit_reached` with a
-`Retry-After` header and a `continuation` object pointing at
-<https://docs.replynodes.com/docs/auth> (an existing authenticated free account
-has 500 credits). Standard outcomes are `400 invalid_request`,
-`405 method_not_allowed`, `502 upstream_unavailable`, `503 degraded`
-(fail-closed), and `504 gateway_timeout`. Earlier guidance describing a
-per-minute IP limit and a `429 rate_limited` envelope was superseded by the
-shared anonymous daily quota shipped in fetcher #715/#727.
+The brand host has a daily allowance per client IP. Every anonymous response
+includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`;
+read those instead of assuming a number. Over the limit the response is HTTP
+`429 anonymous_limit_reached` with a `Retry-After` header and a `continuation`
+object pointing at <https://docs.replynodes.com/docs/auth> (an existing
+authenticated free account has 500 credits). Standard outcomes are
+`400 invalid_request`, `405 method_not_allowed`, `502 upstream_unavailable`,
+`503 degraded` (fail-closed), and `504 gateway_timeout`. Earlier guidance
+describing a per-minute IP limit and a `429 rate_limited` envelope was
+superseded by the shared anonymous daily quota shipped in fetcher #715/#727.
 
 ## Optional authenticated continuation
 

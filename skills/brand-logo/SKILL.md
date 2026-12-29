@@ -1,29 +1,33 @@
 ---
 name: brand-logo
-description: "Use when you only need the logo for a company domain: retrieve one public-domain logo image from a bare domain with a free, read-only, zero-auth endpoint, plus an equivalent keyless JSON route. Not for colors, fonts, or wider identity (use brand-kit) and not for generating logos."
+description: "Use when you only need the logo for a company domain: retrieve one public-domain logo image from a bare domain with a free, read-only endpoint (keyless until 1 February 2027), plus an equivalent JSON route. Not for colors, fonts, or wider identity (use brand-kit) and not for generating logos."
 license: MIT
-compatibility: "Network access only; no account, API key, or MCP connection is needed for the free logo image host or the keyless `GET /v1/brand/logo` route. The keyless `GET /v1/brand/logo` route shares the anonymous quota at Tier A: 20 requests per UTC day per capability; the `img.replynodes.com` image host is a separate anonymous surface with no published fixed request quota. Authenticated continuation for the broader `/v1/brand/*` routes needs REPLYNODES_API_KEY in a secret store; an existing authenticated free account has 500 credits."
+compatibility: "Network access only until 1 February 2027; from then the logo image host and `GET /v1/brand/logo` also need REPLYNODES_API_KEY. The broader `/v1/brand/*` routes need that key now. Keep it in a secret store; a free key includes 500 one-time credits."
 metadata:
   internal: false
   author: ReplyNodes
   version: "1.0.0"
   endpoint: https://img.replynodes.com
   mcp_endpoint: https://mcp.replynodes.com/mcp
-  keywords: [brand logo, logo API, favicon, domain logo, image, public logo, zero-auth]
+  keywords: [brand logo, logo API, favicon, domain logo, image, public logo]
 ---
 
 # ReplyNodes brand logo
 
+> **From 1 February 2027 (00:00 UTC) these endpoints need an API key.** Until then they
+> work without one. If a call returns `401`, follow `error.next_action` or
+> <https://replynodes.com/auth.md> to get a free key.
+
 Use this skill only when the user wants the logo image for one known public
 domain. It is intentionally logo-only: route requests for colors, fonts,
 descriptions, styleguide information, company context, or multi-source research
-to [`brand-kit`](../brand-kit/SKILL.md) instead. This is a free, read-only,
-zero-auth public surface.
+to [`brand-kit`](../brand-kit/SKILL.md) instead. This is a free, read-only
+public surface.
 
-## Fastest working production path (no key first)
+## Fastest working path
 
-Request one bare public domain with `GET`. No API key, account, signup, MCP
-server, or credits are required:
+Request one bare public domain with `GET`. No API key, account, or MCP
+server is required until 1 February 2027:
 
 ```bash
 curl --fail-with-body -L https://img.replynodes.com/replynodes.com -o logo.png
@@ -44,7 +48,7 @@ distinction matters, preserve the response content type, and do not treat a
 placeholder as evidence that a logo was found.
 
 When the caller needs structured JSON instead of image bytes, the canonical
-`GET /v1/brand/logo` route is also keyless — no Bearer header is required:
+`GET /v1/brand/logo` route also needs no Bearer header until 1 February 2027:
 
 ```bash
 curl --fail-with-body 'https://api.replynodes.com/v1/brand/logo?domain=replynodes.com'
@@ -54,18 +58,18 @@ curl --fail-with-body 'https://api.replynodes.com/v1/brand/logo?domain=replynode
 
 A host without an explicit header-capable integration must omit attribution
 rather than infer it. For the existing public logo `GET`/`HEAD` surfaces
-documented above only, the exact eligible read-only/public handoff is exactly one header value, `X-ReplyNodes-Skill: brand-logo`, with a maximum of 64 bytes.
+documented above only, the exact eligible read-only/public handoff is exactly
+one header value, `X-ReplyNodes-Skill: brand-logo`, with a maximum of 64 bytes.
 Handling is fail-closed: malformed, duplicate, unknown, case-mismatched, or
 oversized values are unattributed. This handoff grants no credentials or write
 capability.
 
 ## Limits and errors
 
-The `GET /v1/brand/logo` route is admitted through the shared anonymous quota at
-**Tier A: 20 admitted requests per trusted client-IP bucket per capability per
-UTC day**; every anonymous response includes `X-RateLimit-Limit`,
-`X-RateLimit-Remaining`, and `X-RateLimit-Reset`. On HTTP `429` the typed
-envelope is `anonymous_limit_reached` with a `Retry-After` header and a
+The `GET /v1/brand/logo` route has a daily allowance per client IP. Every
+anonymous response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and
+`X-RateLimit-Reset`; read those instead of assuming a number. On HTTP `429` the
+typed envelope is `anonymous_limit_reached` with a `Retry-After` header and a
 `continuation` object at <https://docs.replynodes.com/docs/auth>; an existing
 authenticated free account has 500 credits.
 
@@ -84,13 +88,13 @@ backoff, and do not turn this single-domain endpoint into bulk crawling.
 
 ## Authenticated continuation
 
-The logo paths above need no key. For broader authenticated `/v1/brand/*`
-operations — for example `/v1/brand/search`, `/v1/brand/retrieve`,
-`/v1/brand/fonts`, and `/v1/brand/styleguide` — use the production MCP endpoint
-`https://mcp.replynodes.com/mcp` with `Authorization: Bearer ${REPLYNODES_API_KEY}`
-kept in a secret store, or the REST origin `https://api.replynodes.com` with the
-same bearer key. Create the key at
-<https://docs.replynodes.com/docs/auth>; never paste, expose, or log it.
+The logo paths above need no key until 1 February 2027. For broader
+authenticated `/v1/brand/*` operations — for example `/v1/brand/search`,
+`/v1/brand/retrieve`, `/v1/brand/fonts`, and `/v1/brand/styleguide` — use the
+production MCP endpoint `https://mcp.replynodes.com/mcp` with
+`Authorization: Bearer ${REPLYNODES_API_KEY}` kept in a secret store, or the
+REST origin `https://api.replynodes.com` with the same bearer key. Create the
+key at <https://docs.replynodes.com/docs/auth>; never paste, expose, or log it.
 
 ## Read-only boundary
 
@@ -105,7 +109,7 @@ to the rights holder. Report an unavailable or placeholder result honestly.
 Agent-skills issue #57 reconciled this skill's repository metadata to match its
 shipped public zero-auth endpoint (canonical taxonomy #56), and the keyless
 `GET /v1/brand/logo` route (gateway rollout #729/#733) is now part of the same
-free Tier A surface: the skill is declared public (`internal: false`) alongside
+free surface: the skill is declared public (`internal: false`) alongside
 the free Markdown, Brand, and Logo surfaces. The `brand-logo` slug is unchanged;
 no migration is required.
 

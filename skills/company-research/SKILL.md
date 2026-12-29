@@ -7,24 +7,26 @@ description: >-
   profile, account or prospect research, vendor evaluation, and a bounded
   due-diligence snapshot, with honest unknowns instead of guesses. Not for
   private company data or for comparing several companies (use
-  competitor-research). Free, keyless, no signup.
+  competitor-research). Free; the brand step needs a free API key from
+  1 February 2027.
 license: MIT
-compatibility: "Free and keyless for the domain-to-brief path (network access only). Runs in any Agent Skills-compatible host — Claude Code, Codex, Cursor, Windsurf, OpenClaw. Optional deeper MCP enrichment needs an MCP-capable agent and REPLYNODES_API_KEY in a secret store."
+compatibility: "Network access only for the domain-to-brief path until 1 February 2027; from then the optional Brand read needs REPLYNODES_API_KEY, while Markdown reads stay keyless. Runs in any Agent Skills-compatible host — Claude Code, Codex, Cursor, Windsurf, OpenClaw. Optional deeper MCP enrichment needs an MCP-capable agent and REPLYNODES_API_KEY in a secret store."
 metadata:
   internal: false
   author: ReplyNodes
   version: "2.0.0"
   endpoint: https://mcp.replynodes.com/mcp
   repository: https://github.com/replynodes/replynodes-agent-skills
-  keywords: [company research, company profile, company brief, business intelligence, domain research, account research, prospect research, sales prospecting, vendor evaluation, due diligence, company enrichment, competitive research, first-party evidence, keyless]
+  keywords: [company research, company profile, company brief, business intelligence, domain research, account research, prospect research, sales prospecting, vendor evaluation, due diligence, company enrichment, competitive research, first-party evidence]
 ---
 
 # Free Company Research & Business Intelligence
 
 Turn a company domain into a cited brief for AI agents: what the company does,
 what it sells, who it serves, how it prices, and which first-party pages support
-each fact. There is no API key, no signup, and no account — the host agent
-synthesizes the brief and ReplyNodes supplies the public evidence.
+each fact. Page reads need no API key, signup, or account. The Brand read needs
+a free key from 1 February 2027; without one, skip it and leave `brand` out. The
+host agent synthesizes the brief and ReplyNodes supplies the public evidence.
 
 **Domain in → cited company intelligence out.** Facts come from first-party
 pages; anything unverified stays `unknown`. This skill is read-only and needs no
@@ -55,7 +57,8 @@ no matching `company-research` skill, so use the focused directory command above
 
 ## Example: Stripe
 
-Two keyless requests retrieve first-party evidence for `stripe.com`:
+Two requests retrieve first-party evidence for `stripe.com`. Neither needs a key
+until 1 February 2027; from then the Brand request needs a free one:
 
 ```bash
 curl --fail-with-body 'https://md.replynodes.com/https://stripe.com/'   # 200 text/markdown
@@ -285,21 +288,21 @@ URL for `free_markdown` calls. In particular, the single
   equal `source_url`, and only a `free_markdown` call may differ.
 - `http_status`: integer 100–599. `content_type`: non-empty string.
 
-## Keyless path (no API key)
+## Normal path
 
 1. Normalize a supplied domain (lowercase; trim scheme, trailing dot, path,
-   query, fragment, and `www.`). A supplied domain works through the keyless
-   Markdown and Brand HTTP surfaces. A company-name-only input is not a reliable
-   keyless domain resolver: do not guess — resolve a name only from the free
-   keyless `GET /v1/web/search` route (Tier B, no API key) or verified Brand
-   evidence; otherwise ask for a domain or leave identity unresolved. Preserve
-   every exact resolved source URL in evidence.
+   query, fragment, and `www.`). A supplied domain works through the Markdown and Brand
+   HTTP surfaces. A company-name-only input does not identify a
+   domain: do not guess. Resolve a name only from the `GET /v1/web/search` route
+   (needs an API key) or verified Brand evidence; otherwise ask for a domain or
+   leave identity unresolved. Preserve every exact resolved source URL in evidence.
 2. Read the homepage first through `GET https://md.replynodes.com/<target>`; for
    example, `https://md.replynodes.com/https://replynodes.com/`. Then retrieve
    machine-readable identity/basic brand metadata through
    `GET https://brand.replynodes.com/{domain}.json`. Record each raw HTTP status,
-   content type, and exact source URL. A paid MCP key is optional, never required
-   for this normal path.
+   content type, and exact source URL. Markdown never needs a
+   key. The Brand read needs a free key from 1 February 2027; without one, skip it.
+   No paid plan or MCP connection is required for this path.
 
 For first use, an agent can treat the homepage Markdown and Brand JSON responses
 as its first evidence, then add optional authenticated MCP enrichment only when
@@ -308,30 +311,20 @@ the question needs broader coverage.
 ## Anonymous limits and continuation on the free hosts
 
 The free Markdown (`md.replynodes.com`) and Brand (`brand.replynodes.com`) hosts
-are each admitted through the shared anonymous quota at **Tier A: 20 admitted
-requests per trusted client-IP bucket per capability per UTC day**. The quota key
-pairs the trusted IP bucket with the canonical capability (`url-to-markdown` or
-`brand-kit`) and the UTC day, so a Brand read and a Markdown read use separate
-20/day buckets. The keyless primitive routes used to extend a brief have their
-own buckets: the reviewed `/v1` primitives — `GET /v1/web/search`,
-`GET /v1/webcontext/scrape`, and the `/v1/appstore/*`, `/v1/googleplay/*`,
-`/v1/reddit/*`, and `/v1/youtube/*` reads — are **Tier B: 10 admitted requests
-per trusted client-IP bucket per capability per UTC day**. Because a single brief
-may read several first-party pages plus the Brand JSON (and optionally a Tier B
-primitive), one run can consume more than one unit — deduplicate URLs first and
-keep within the 8-page default budget so common runs stay inside the quota.
-Every anonymous response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
-and `X-RateLimit-Reset`.
+each have their own daily allowance per client IP. The `/v1` routes that can
+extend a brief (web search, scrape, App Store, Google Play, Reddit, YouTube)
+need an API key and spend credits. One brief may read several first-party pages
+plus the Brand JSON, so deduplicate URLs first and keep within the 8-page
+default budget. Every anonymous response includes `X-RateLimit-Limit`,
+`X-RateLimit-Remaining`, and `X-RateLimit-Reset`; read those instead of assuming
+a number.
 
-## No top-level workflow route
+## Not the REST workflow route
 
-There is **no** `GET /v1/company-research` workflow route and none is fabricated
-here. The company brief is a host-agent composition of the keyless primitives
-above (free Markdown and Brand first, then the Tier B primitive routes when
-needed); the gateway admits each primitive against its own capability bucket
-rather than one charged workflow call. Deeper authenticated enrichment is
-available only through the production MCP tools described below. Do not claim a
-single "company research" API endpoint.
+This brief is a host-agent composition of the reads above. The gateway also has a
+separate keyed route, `GET /v1/company-research?domain=<domain>`, which returns
+the raw brand, logo, and homepage evidence for one domain in one call. It does not
+return this skill's brief or schema, so do not present its response as one.
 
 On HTTP `429` the typed envelope is:
 
@@ -505,7 +498,7 @@ the brief, not the validator. Do not return a brief that fails any check.
 
 ## Optional authenticated MCP enrichment
 
-A key is never required for the normal path. If optional authenticated MCP is
+MCP is never required for the normal path. If optional authenticated MCP is
 available, connect to `https://mcp.replynodes.com/mcp`, run `initialize` and
 `tools/list`, and inspect each live tool schema before a call. Use only the live
 names `web_search`, `webcontext_map`, `webcontext_scrape`, `webcontext_crawl`,

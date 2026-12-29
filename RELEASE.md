@@ -1,6 +1,15 @@
 # Release checklist
 
-This branch prepares package version `v2.0.6` from `VERSION`.
+This branch prepares package version `v2.0.7` from `VERSION`.
+
+## v2.0.7 release notes
+
+- Web search, scrape, App Store, Google Play, Reddit, and YouTube routes now need
+  an API key; every example sends one and the skills explain how to get it.
+- Announces that the Brand and Logo endpoints need a key from 1 February 2027.
+  The Markdown host stays keyless.
+- Fixes the web search parameters: the query is `q`, not `text`.
+- Documents that exhausted credits return `402 topup_required`, not `429`.
 
 ## v2.0.6 release notes
 
