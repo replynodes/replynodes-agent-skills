@@ -16,7 +16,7 @@ jobs:
       - name: Read one bounded public homepage
         run: |
           set -euo pipefail
-          curl --fail-with-body --max-time 20 'https://md.replynodes.com/https://replynodes.com/' -o replynodes-home.md
+          curl --fail-with-body --max-time 20 -H 'X-Format: markdown' 'https://md.replynodes.com/https://replynodes.com/' -o replynodes-home.md
           test -s replynodes-home.md
       - uses: actions/upload-artifact@v4
         with:

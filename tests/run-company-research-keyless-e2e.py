@@ -60,6 +60,8 @@ def now():
 
 def request_headers(url, accept, *, method="GET", workflow_surface=None):
     headers = {"Accept": accept, "User-Agent": "replynodes-company-research-contract/1.0"}
+    if urllib.parse.urlparse(url).hostname == "md.replynodes.com":
+        headers["X-Format"] = "markdown"
     surface = WORKFLOW_SURFACE_HOSTS.get(workflow_surface)
     parsed = urllib.parse.urlparse(url)
     if (surface and parsed.scheme == "https" and parsed.hostname == surface[0]
