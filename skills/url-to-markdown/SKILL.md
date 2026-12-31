@@ -41,7 +41,7 @@ complete target — either a full URL or a bare host/path. The response is
 `text/markdown; charset=utf-8`.
 
 ```bash
-curl --fail-with-body 'https://md.replynodes.com/https://replynodes.com/'
+curl --fail-with-body -H 'X-Format: markdown' 'https://md.replynodes.com/https://replynodes.com/'
 ```
 
 Request form:
@@ -53,6 +53,7 @@ GET https://md.replynodes.com/<target>
 - Full-target form: `https://md.replynodes.com/https://example.com/path?foo=bar`
 - Bare-host shorthand: `https://md.replynodes.com/example.com/path?foo=bar`
   (only host-shaped first segments are promoted)
+- `X-Format: markdown` keeps the answer to the page text alone. A later step will add `Title:`, `URL Source:` and `Markdown Content:` lines to plain requests; send the header now if code reads the bare text.
 - The path and query are preserved exactly, so the served page is
   `https://example.com/path?foo=bar`.
 
@@ -74,7 +75,7 @@ capability.
 A longer response can be saved:
 
 ```bash
-curl --fail-with-body 'https://md.replynodes.com/https://replynodes.com/' -o page.md
+curl --fail-with-body -H 'X-Format: markdown' 'https://md.replynodes.com/https://replynodes.com/' -o page.md
 ```
 
 Successful canonical URLs are cached for 24 hours in shared Redis; the

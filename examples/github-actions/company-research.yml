@@ -24,7 +24,7 @@ jobs:
           REPLYNODES_API_KEY: ${{ secrets.REPLYNODES_API_KEY }}
         run: |
           set -euo pipefail
-          curl --fail-with-body --max-time 20 "https://md.replynodes.com/https://${DOMAIN}/" -o company.md
+          curl --fail-with-body --max-time 20 -H "X-Format: markdown" "https://md.replynodes.com/https://${DOMAIN}/" -o company.md
           curl --fail-with-body --max-time 20 ${REPLYNODES_API_KEY:+-H "Authorization: Bearer ${REPLYNODES_API_KEY}"} "https://brand.replynodes.com/${DOMAIN}.json" -o brand.json
       - uses: actions/upload-artifact@v4
         with:

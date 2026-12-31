@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$URL" in http://*|https://*) ;; *) echo 'HTTP(S) URL required' >&2; exit 2;; esac
-          curl --fail-with-body --max-time 20 "https://md.replynodes.com/${URL}" -o page.md
+          curl --fail-with-body --max-time 20 -H "X-Format: markdown" "https://md.replynodes.com/${URL}" -o page.md
       - uses: actions/upload-artifact@v4
         with:
           name: url-to-markdown-output
